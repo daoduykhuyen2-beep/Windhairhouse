@@ -69,6 +69,14 @@
 @media(max-width:850px){.hero{min-height:620px}.hero-copy{padding-top:150px;padding-bottom:64px}.hero h1{font-size:clamp(48px,10vw,80px)}.hero-actions{gap:15px}.editorial-head{display:block;margin-bottom:22px}.editorial-head>.body-copy{margin-top:20px}.hairstyle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hair-card:nth-child(7n+1),.hair-card:nth-child(7n+5){grid-column:span 2;aspect-ratio:4/3}.film-layout{grid-template-columns:1fr;max-width:580px;margin:auto}.film-stage{width:min(100%,380px);margin:auto;transform:none}.film-screen{max-height:600px}.film-select{padding:16px 8px}.wind-collection,.wind-films{padding-top:75px;padding-bottom:75px}}
 @media(max-width:420px){.hero h1{font-size:48px}.album-tab{padding:10px 12px;font-size:10px}#hair-lightbox{padding:32px 8px 12px;gap:4px;grid-template-columns:30px minmax(0,1fr) 30px}#hair-lightbox button{width:30px}}
 @media(prefers-reduced-motion:reduce){.hero:after,.wind-motion .wind-reveal.in-view{animation:none!important}.hair-card,.hair-card img,.film-stage,.film-select{transform:none!important;transition:none!important}}
+
+/* Portrait-first editorial rhythm: preserve the hairstyle without landscape crops. */
+.hairstyle-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.hair-card,.hair-card:nth-child(7n+1),.hair-card:nth-child(7n+5){grid-column:span 1;aspect-ratio:2/3}
+.hair-card img{object-position:center 45%}
+.hairstyle-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:850px;margin-inline:auto}
+.hairstyle-grid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:425px;margin-inline:auto}
+@media(max-width:850px){.hairstyle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hairstyle-grid[data-count="2"]{max-width:none}.hair-card,.hair-card:nth-child(7n+1),.hair-card:nth-child(7n+5){grid-column:span 1;aspect-ratio:2/3}}
 </style>
 </head>
 <body>
@@ -483,7 +491,7 @@ async function addMore(){
 async function selectAlbum(index){
  started=true;active=index;const token=++session;shown=0;entries=[];grid.replaceChildren();more.hidden=true;count.textContent=SOURCES[index].label.toUpperCase();tabs.forEach((t,i)=>{t.classList.toggle("active",i===index);t.setAttribute("aria-pressed",String(i===index));});
  showStatus(tr("Đang tải bộ sưu tập ảnh…","Loading the hair collection…","正在加载发型作品…"));
- try{const album=await getAlbum(index);if(token!==session)return;entries=album.list;await addMore();}
+ try{const album=await getAlbum(index);if(token!==session)return;entries=album.list;grid.dataset.count=String(entries.length);await addMore();}
  catch(e){if(token!==session)return;console.warn("WIND album",e.message);archiveError(tr("Chưa thể mở album. Bấm lại tên album để thử.","Unable to open album. Select the album to retry.","暂时无法打开相册，点击名称重试。"));}
 }
 async function openPhoto(index){
