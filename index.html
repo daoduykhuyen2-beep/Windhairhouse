@@ -403,7 +403,7 @@ const SOURCES=[{url:"A%CC%89nh%20WIND%201.zip",label:"Collection 01"},{url:"A%CC
 const section=document.getElementById("collection"),grid=document.getElementById("hairstyle-grid"),status=document.getElementById("album-status"),count=document.getElementById("album-count"),more=document.getElementById("album-more"),tabs=[...document.querySelectorAll(".album-tab")],dialog=document.getElementById("hair-lightbox"),fullImg=document.getElementById("hair-full"),counter=document.getElementById("hair-counter");
 const dview=(bytes)=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),decoder=new TextDecoder("utf-8");
 const tr=(vi,en,zh)=>document.documentElement.lang==="en"?en:document.documentElement.lang==="zh-CN"?zh:vi;
-const mime={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",avif:"image/avif",gif:"image/gif",jfif:"image/jpeg"};
+const mime={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",avif:"image/avif",gif:"image/gif",jfif:"image/jpeg",jpe:"image/jpeg",bmp:"image/bmp"};
 const caches=new Map();let active=0,session=0,entries=[],shown=0,lightIndex=0,started=false,observer;
 function showStatus(text){status.textContent=text;}
 function archiveError(message){
@@ -438,7 +438,7 @@ class ZipReader{
    p+=46+nameLen+extraLen+commentLen;
   }
   all.sort((a,b)=>a.offset-b.offset);all.forEach((entry,i)=>entry.limit=all[i+1]?.offset??offset);
-  const allowed=all.filter(entry=>{const name=entry.name.toLowerCase(),ext=name.split(".").pop();entry.ext=ext;return mime[ext]&&!(entry.flags&1)&&[0,8].includes(entry.method)&&entry.size>0&&entry.size<=32*1024*1024&&!name.includes("__macosx/")&&!name.split("/").some(x=>x.startsWith("."));});
+  const actual=all.filter(entry=>!entry.name.endsWith("/")&&!entry.name.toLowerCase().includes("__macosx/")&&!entry.name.split("/").some(x=>x.startsWith(".")));const stats={total:actual.length,types:{},methods:{},oversize:0,encrypted:0};for(const entry of actual){const ext=entry.name.toLowerCase().split(".").pop();stats.types[ext]=(stats.types[ext]||0)+1;stats.methods[entry.method]=(stats.methods[entry.method]||0)+1;if(entry.size>32*1024*1024)stats.oversize++;if(entry.flags&1)stats.encrypted++;}this.archiveStats=stats; const allowed=all.filter(entry=>{const name=entry.name.toLowerCase(),ext=name.split(".").pop();entry.ext=ext;return mime[ext]&&!(entry.flags&1)&&[0,8].includes(entry.method)&&entry.size>0&&entry.size<=32*1024*1024&&!name.includes("__macosx/")&&!name.split("/").some(x=>x.startsWith("."));});
   allowed.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"}));
   assert(allowed.length,"No supported images");return allowed;
  }
@@ -483,7 +483,7 @@ function cardFor(entry,index,album,token){
 }
 if("IntersectionObserver" in window){observer=new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting){i.target._windLoad();observer.unobserve(i.target);}}),{rootMargin:"260px"});}
 async function addMore(){
- const token=session;try{const album=await getAlbum(active);if(token!==session)return;const end=Math.min(shown+12,entries.length);
+ const token=session;try{const album=await getAlbum(active);if(token!==session)return;const end=entries.length;
  for(let i=shown;i<end;i++)grid.append(cardFor(entries[i],i,album,token));
  shown=end;count.textContent=shown+" / "+entries.length+" PHOTOS";more.hidden=shown>=entries.length;showStatus("");
  }catch(e){if(token===session)archiveError(tr("Chưa tải được bộ sưu tập. Vui lòng thử lại.","Unable to load collection. Please try again.","暂时无法加载作品集，请重试。"));}
@@ -491,7 +491,7 @@ async function addMore(){
 async function selectAlbum(index){
  started=true;active=index;const token=++session;shown=0;entries=[];grid.replaceChildren();more.hidden=true;count.textContent=SOURCES[index].label.toUpperCase();tabs.forEach((t,i)=>{t.classList.toggle("active",i===index);t.setAttribute("aria-pressed",String(i===index));});
  showStatus(tr("Đang tải bộ sưu tập ảnh…","Loading the hair collection…","正在加载发型作品…"));
- try{const album=await getAlbum(index);if(token!==session)return;entries=album.list;grid.dataset.count=String(entries.length);await addMore();}
+ try{const album=await getAlbum(index);if(token!==session)return;entries=album.list;grid.dataset.count=String(entries.length);grid.dataset.archiveStats=JSON.stringify(album.reader.archiveStats);await addMore();}
  catch(e){if(token!==session)return;console.warn("WIND album",e.message);archiveError(tr("Chưa thể mở album. Bấm lại tên album để thử.","Unable to open album. Select the album to retry.","暂时无法打开相册，点击名称重试。"));}
 }
 async function openPhoto(index){
