@@ -248,6 +248,49 @@ body:has(.wind-album[open]){overflow:hidden}
 .magazine-unified .magazine-cover:hover .cover-frame.is-ready img{transform:none;}
 .magazine-unified .cover-label{position:relative;background:#1b1b1b;text-shadow:none;padding:12px 16px;}
 @media(max-width:850px){.magazine-unified .magazine-card{display:block;min-width:0}.magazine-unified .magazine-cover{max-width:480px;margin-inline:auto;width:100%;height:auto;min-height:0}.magazine-unified .cover-mosaic{height:auto;min-height:0;aspect-ratio:auto;gap:3px}.magazine-unified .magazine-story{padding:24px 18px}}
+
+/* Distinct editorial film experiences — WIND */
+#product-films .local-video-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,310px);grid-template-areas:"catalog screen";gap:clamp(18px,4vw,56px);background:transparent;color:#171717;padding:clamp(18px,3vw,36px);border:1px solid #d4d0c8;align-items:center}
+#product-films .local-video-stage{grid-area:screen;width:100%;box-shadow:0 18px 40px #30261925;border-color:#d1c6b3;background:#e9e4da;color:#201e1a;padding:7px;}
+#product-films .local-video-screen{max-height:460px;aspect-ratio:9/16}
+#product-films .local-video-launch{background:radial-gradient(ellipse at 50% 38%,#a28c6270,transparent 60%),linear-gradient(160deg,#37322a,#151515 80%)}
+#product-films .local-video-mark{color:#e6d6b5}
+#product-films .local-video-download{color:#715d3c}
+#product-films .local-video-list{grid-area:catalog;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#product-films .local-video-choice{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:start;gap:12px 5px;min-height:112px;padding:16px;border:1px solid #d3cec4;background:#fdfcf9;color:#24201c;box-shadow:0 8px 18px #342b1a08}
+#product-films .local-video-index{grid-column:1;font-family:Georgia,serif;font-size:32px;font-weight:400;line-height:1;color:#9d8862}
+#product-films .local-video-title{grid-column:1;grid-row:2;font-size:11px;letter-spacing:.65px}
+#product-films .local-video-play{grid-column:2;grid-row:1;align-self:center;font-size:10px;color:#9d8862}
+#product-films .local-video-choice.current,#product-films .local-video-choice:hover{background:#24221f;border-color:#24221f;color:#fff}
+#product-films .local-video-choice.current .local-video-index,#product-films .local-video-choice:hover .local-video-index{color:#ddc9a5}
+#space-films .local-video-layout{display:flex;flex-direction:column;gap:0;background:#141414;padding:0;overflow:hidden;border:1px solid #302f2c}
+#space-films .local-video-stage{width:100%;padding:clamp(12px,2vw,24px);border:0;background:radial-gradient(ellipse at center,#3f3930 0%,#1b1a18 55%,#101010 100%);box-shadow:none}
+#space-films .local-video-screen{width:min(100%,300px);aspect-ratio:9/16;max-height:470px;margin:auto;box-shadow:0 24px 60px #0009;border:1px solid #c9b38b4d}
+#space-films .local-video-launch{background:radial-gradient(ellipse at 50% 38%,#b1976145,transparent 55%),linear-gradient(165deg,#242321,#101010)}
+#space-films .local-video-stage::before,#space-films .local-video-stage::after{position:absolute;top:48%;color:#b5a37d;letter-spacing:4px;font-size:10px;writing-mode:vertical-rl;pointer-events:none}
+#space-films .local-video-stage::before{content:"WIND / HAIR HOUSE";left:7%;transform:rotate(180deg)}
+#space-films .local-video-stage::after{content:"THE SALON EXPERIENCE";right:7%}
+#space-films .local-video-meta{width:min(100%,300px);margin:auto}
+#space-films .local-video-list{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:#4b4539;padding:1px 0 0}
+#space-films .local-video-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:15px 4px;min-height:98px;border:0;background:#1d1c1a;position:relative}
+#space-films .local-video-choice.current,#space-films .local-video-choice:hover{background:#383229;color:#fff}
+#space-films .local-video-choice.current::after{content:"";position:absolute;bottom:0;left:20%;right:20%;height:2px;background:#d3ba86}
+#space-films .local-video-title{font-size:10px;letter-spacing:.3px}
+#space-films .local-video-index{font-size:21px;font-family:Georgia,serif}
+#space-films .local-video-play{font-size:9px}
+@media(max-width:850px){
+#product-films .local-video-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"screen" "catalog";gap:18px;padding:14px}
+#product-films .local-video-stage{width:min(100%,250px);margin:auto}
+#product-films .local-video-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#product-films .local-video-choice{min-height:85px;padding:12px;gap:8px}
+#product-films .local-video-index{font-size:26px}
+#space-films .local-video-stage{padding:16px 12px;width:100%;margin:0}
+#space-films .local-video-screen{width:min(100%,240px);max-height:none}
+#space-films .local-video-stage::before,#space-films .local-video-stage::after{display:none}
+#space-films .local-video-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+#space-films .local-video-choice{min-height:78px;padding:10px 4px;gap:5px}
+#space-films .local-video-meta{width:min(100%,240px)}
+}
 </style>
 </head>
 <body><div class="wind-progress" aria-hidden="true"><i></i></div>
