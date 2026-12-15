@@ -702,8 +702,9 @@ const localVideos=[...document.querySelectorAll(".local-video-collection")];
 const productVideoCache=new Map();
 async function productVideo(url){
  if(!productVideoCache.has(url)){
-  const read=async()=>{const zip=new ZipReader(url),entries=await zip.list("video");return zip.image(entries[0]);};
-  const promise=read().catch(()=>read());productVideoCache.set(url,promise);promise.catch(()=>productVideoCache.delete(url));
+  const read=async(address,full=false)=>{const zip=new ZipReader(address);if(full){const response=await fetch(address,{cache:"reload"});assert(response.ok,"Archive HTTP "+response.status);zip.full=new Uint8Array(await response.arrayBuffer());zip.total=zip.full.length;}const entries=await zip.list("video");return zip.image(entries[0]);};
+  const backup="https://raw.githubusercontent.com/daoduykhuyen2-beep/Windhairhouse/main/"+url;
+  const promise=read(url).catch(()=>read(url,true)).catch(()=>read(backup,true));productVideoCache.set(url,promise);promise.catch(()=>productVideoCache.delete(url));
  }
  return productVideoCache.get(url);
 }
