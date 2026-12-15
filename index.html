@@ -298,6 +298,13 @@ body:has(.wind-album[open]){overflow:hidden}
 .wind-choreo .local-video-choice[data-wind-enter]:hover,.wind-choreo .local-video-choice[data-wind-enter]:focus-within{opacity:1!important;animation:none!important;transform:none!important}
 @keyframes wind-film-selector-fade{from{opacity:.7}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.wind-choreo .local-video-choice[data-wind-enter]{animation:none!important;opacity:1!important}}
+
+/* Preserve a steady hit target in the TikTok filmstrip and prevent mobile glow overflow. */
+.wind-choreo .film-row[data-wind-enter]:not(.wind-arrived){opacity:.7;transform:none!important}
+.wind-choreo .film-row[data-wind-enter].wind-arrived{animation:wind-film-selector-fade .35s ease-out both;transform:none!important}
+.wind-choreo .film-row[data-wind-enter]:hover,.wind-choreo .film-row[data-wind-enter]:focus-within{opacity:1!important;animation:none!important;transform:none!important}
+@media(max-width:850px){.wind-films{overflow-x:clip}.film-layout{grid-template-columns:minmax(0,1fr);min-width:0}.film-stage{min-width:0;max-width:100%}.film-stage::before{inset:0}.film-stage-info a{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.wind-choreo .film-row[data-wind-enter]{animation:none!important;opacity:1!important}}
 </style>
 </head>
 <body><div class="wind-progress" aria-hidden="true"><i></i></div>
