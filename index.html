@@ -209,7 +209,7 @@ html.wind-choreo{overflow-x:clip}
 @keyframes magazine-open-in{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
 .album-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.album-dialog-head h2{font-size:clamp(30px,5vw,58px);margin:0;line-height:1.1;letter-spacing:-.045em}.album-dialog-head .eyebrow{margin:0 0 6px}
 .album-close{background:#161616;color:#fff;border:0;width:44px;height:44px;font-size:29px;cursor:pointer;flex-shrink:0}
-.wind-album .hairstyle-grid{margin-top:0}.wind-album .archive-status{padding:12px 0}.wind-album .archive-actions{margin-bottom:12px}
+.wind-album .hairstyle-grid{margin-top:0;perspective:none}.wind-album .hair-card{transform:none;transform-style:flat}.wind-album .hair-card:hover{transform:none}.wind-album [data-wind-enter]{opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important}.wind-album .wind-title-word{opacity:1!important;transform:none!important;animation:none!important}.wind-album .archive-status{padding:12px 0}.wind-album .archive-actions{margin-bottom:12px}
 body:has(.wind-album[open]){overflow:hidden}
 @media(max-width:850px){.magazine-grid{grid-template-columns:1fr;gap:22px}.cover-mosaic{aspect-ratio:4/3}.magazine-copy{min-height:0}.cover-label{padding:12px;font-size:9px}.wind-album{width:97vw;max-width:97vw;max-height:94svh;padding:20px 14px}.album-dialog-head{margin-bottom:15px}.wind-album .archive-toolbar{gap:10px}}
 @media(prefers-reduced-motion:reduce){.cover-frame,.wind-album[open]{animation:none!important}.magazine-card,.cover-frame img{transition:none!important;transform:none!important}}
@@ -612,7 +612,7 @@ class ZipReader{
  async span(start,end){
   if(this.full){const from=start===null?Math.max(0,this.full.length-end):start;return {bytes:this.full.subarray(from,start===null?this.full.length:end+1),start:from};}
   const range=start===null?"bytes=-"+end:"bytes="+start+"-"+end;
-  const response=await fetch(this.url,{headers:{Range:range},cache:"force-cache"});
+  const response=await fetch(this.url,{headers:{Range:range},cache:"default"});
   assert(response.ok,"Archive HTTP "+response.status);
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(response.status===200){assert(bytes.length>22,"Empty archive");this.full=bytes;this.total=bytes.length;return this.span(start,end);}
@@ -658,8 +658,10 @@ class ZipReader{
 }
 function getAlbum(index){
  if(!caches.has(index)){
-  const z=new ZipReader(SOURCES[index].url);
-  const promise=z.list().then(list=>({reader:z,list}));caches.set(index,promise);promise.catch(()=>caches.delete(index));
+  const url=SOURCES[index].url;
+  const read=async(address,full=false)=>{const z=new ZipReader(address);if(full){const response=await fetch(address,{cache:"reload"});assert(response.ok,"Archive HTTP "+response.status);z.full=new Uint8Array(await response.arrayBuffer());z.total=z.full.length;}const list=await z.list();return {reader:z,list};};
+  const backup="https://raw.githubusercontent.com/daoduykhuyen2-beep/Windhairhouse/main/"+url;
+  const promise=read(url).catch(()=>read(url,true)).catch(()=>read(backup,true));caches.set(index,promise);promise.catch(()=>caches.delete(index));
  }
  return caches.get(index);
 }
@@ -671,18 +673,18 @@ function drain(){while(running<4&&queue.length){const task=queue.shift();running
 function cardFor(entry,index,album,token){
  const card=document.createElement("button");card.type="button";card.className="hair-card";card.setAttribute("aria-label",tr("Xem mẫu tóc ","View hairstyle ","查看发型 ")+(index+1));card.dataset.index=String(index);card.dataset.format=entry.ext;
  const img=document.createElement("img");img.alt=tr("Mẫu tóc WIND ","WIND hairstyle ","WIND 发型 ")+(index+1);img.decoding="async";const label=document.createElement("span");label.textContent="WIND / "+String(index+1).padStart(2,"0");const plus=document.createElement("span");plus.className="hair-plus";plus.textContent="+";card.append(img,label,plus);
- const start=()=>{if(card.dataset.requested)return;card.dataset.requested="true";enqueue(async()=>{if(token!==session)return;try{const src=await album.reader.image(entry);if(token!==session)return;img.onload=()=>card.classList.add("loaded");img.onerror=()=>{card.classList.add("failed");};img.src=src;}catch(e){card.classList.add("failed");card.dataset.error=e.message;console.warn("WIND photo unavailable",e.message);if(!grid.querySelector(".hair-card:not(.failed)"))archiveError(tr("Chưa thể hiển thị ảnh.","Images unavailable.","暂时无法显示照片。"));}});};
+ const start=()=>{if(card.dataset.requested)return;card.dataset.requested="true";enqueue(async()=>{if(token!==session)return;try{const src=await album.reader.image(entry);if(token!==session)return;img.onload=()=>{card.classList.add("loaded");card.classList.remove("failed");};img.onerror=()=>{card.classList.add("failed");};img.src=src;}catch(e){card.classList.add("failed");card.dataset.error=e.message;console.warn("WIND photo unavailable",e.message);if(!grid.querySelector(".hair-card:not(.failed)"))archiveError(tr("Chưa thể hiển thị ảnh.","Images unavailable.","暂时无法显示照片。"));}});};
  card.addEventListener("click",()=>{if(card.classList.contains("loaded"))openPhoto(index);});
  if(matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
  card.addEventListener("pointermove",event=>{const r=card.getBoundingClientRect(),x=(event.clientX-r.left)/r.width-.5,y=(event.clientY-r.top)/r.height-.5;card.style.setProperty("--rx",(-y*7)+"deg");card.style.setProperty("--ry",(x*7)+"deg");});
  card.addEventListener("pointerleave",()=>{card.style.removeProperty("--rx");card.style.removeProperty("--ry");});
  }
- card._windLoad=start;if(observer)observer.observe(card);else start();return card;
+ card._windLoad=start;return card;
 }
-if("IntersectionObserver" in window){observer=new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting){i.target._windLoad();observer.unobserve(i.target);}}),{rootMargin:"260px"});}
+if("IntersectionObserver" in window){observer=new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting){i.target._windLoad();observer.unobserve(i.target);}}),{root:albumView,rootMargin:"480px 0px",threshold:0});}
 async function addMore(){
  const token=session;try{const album=await getUnifiedAlbum();if(token!==session)return;const end=entries.length;
- for(let i=shown;i<end;i++)grid.append(cardFor(entries[i],i,album,token));
+ for(let i=shown;i<end;i++){const card=cardFor(entries[i],i,album,token);grid.append(card);if(i<8||!observer)card._windLoad();else observer.observe(card);}
  shown=end;count.textContent="REAL SALON PHOTOS";more.hidden=shown>=entries.length;showStatus(tr("Ảnh tải dần khi cuộn trang — bộ sưu tập đầy đủ.","Photos load as you scroll — full collection.","照片随滚动加载，完整作品集。"));
  }catch(e){if(token===session)archiveError(tr("Chưa tải được bộ sưu tập. Vui lòng thử lại.","Unable to load collection. Please try again.","暂时无法加载作品集，请重试。"));}
 }
@@ -702,11 +704,11 @@ more.addEventListener("click",addMore);document.getElementById("hair-close").add
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();openPhoto(lightIndex-1);}if(e.key==="ArrowRight"){e.preventDefault();openPhoto(lightIndex+1);}});
 
 // Cover images are the four founder-selected photos, optimized and embedded directly.
-document.querySelectorAll("[data-open-album]").forEach(button=>button.addEventListener("click",()=>{const index=Number(button.dataset.openAlbum);if(!albumView.open)albumView.showModal();selectAlbum(index);}));
+document.querySelectorAll("[data-open-album]").forEach(button=>button.addEventListener("click",()=>{const index=Number(button.dataset.openAlbum);if(!albumView.open){albumView.showModal();selectAlbum(index);}else if(!started)selectAlbum(index);}));
 document.getElementById("wind-album-close").addEventListener("click",()=>albumView.close());
 document.getElementById("wind-album-back").addEventListener("click",()=>albumView.close());
 albumView.addEventListener("click",event=>{if(event.target===albumView){const r=albumView.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)albumView.close();}});
-albumView.addEventListener("close",()=>{++session;if(observer)grid.querySelectorAll(".hair-card").forEach(card=>observer.unobserve(card));grid.replaceChildren();entries=[];shown=0;});
+albumView.addEventListener("close",()=>{if(dialog.open)dialog.close();++session;started=false;queue=[];if(observer)grid.querySelectorAll(".hair-card").forEach(card=>observer.unobserve(card));grid.replaceChildren();entries=[];shown=0;});
 // Full archive loads only when the visitor opens the album.
 
 
@@ -811,7 +813,7 @@ players.forEach((button,index)=>button.addEventListener("click",()=>{
  resetObserver=new IntersectionObserver(events=>{for(const e of events){const el=e.target;if(!e.isIntersecting&&el.classList.contains("wind-arrived")&&!el.contains(document.activeElement)){el.classList.remove("wind-arrived");el.style.removeProperty("--wind-stagger");}}},{rootMargin:"110px 0px 110px 0px",threshold:0});
  let seq=0;
  function enroll(el,kind){
-  if(tracked.has(el))return;
+  if(tracked.has(el)||el.closest(".wind-album,#hair-lightbox")||el.matches(".magazine-card"))return;
   tracked.add(el);
   if(kind==="heading")splitHeading(el);
   el.setAttribute("data-wind-enter",kind);
